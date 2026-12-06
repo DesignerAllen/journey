@@ -32,5 +32,5 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   // /api/login 과 정적 리소스는 제외
-  matcher: ['/((?!api/login|_next/static|_next/image|favicon.ico).*)'],
+  matcher: ['/((?!api/login|_next/static|_next/image|favicon.ico|icon.png|apple-icon.png).*)'],
 }
