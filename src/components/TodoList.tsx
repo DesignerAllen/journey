@@ -116,14 +116,14 @@ export default function TodoList({ data, today }: Props) {
         <Link href="/" aria-label="뒤로" className="p-2.5">
           <ChevronLeft className="size-7" />
         </Link>
-        <h1 className="text-base font-semibold">너랑 같이 하고 싶은거 {undone}개</h1>
+        <h1 className="text-base font-semibold">같이 하고 싶은거 {undone}개</h1>
       </header>
       <ul className="flex flex-col divide-y divide-black/10 px-4 pb-4">
         {todos.length === 0 && (
           <li className="flex flex-col items-center gap-4 py-16">
             <p className="text-sm text-zinc-500">아직 하고 싶은게 없어?</p>
             <Button type="button" className="h-12 px-6" onClick={() => setWishOpen(true)}>
-              너랑 같이 하고 싶어
+              같이 하고 싶어
             </Button>
           </li>
         )}

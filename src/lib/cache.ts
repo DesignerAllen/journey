@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 
 // 화면 데이터를 localStorage 에 저장해 두고, 다시 열 때 먼저 보여준 뒤 서버에서 최신값을 받아 갱신한다.
 // 저장 데이터의 형태가 바뀌면 버전을 올려 이전 캐시를 버린다
-const PREFIX = 'journey:v2:'
+const PREFIX = 'journey:v3:'
 const listeners = new Set<() => void>()
 
 function subscribe(cb: () => void) {

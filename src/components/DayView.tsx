@@ -1,6 +1,6 @@
 'use client'
 
-import { ChevronLeft } from 'lucide-react'
+import { ChevronLeft, Plus } from 'lucide-react'
 import Link from 'next/link'
 import Comments from '@/components/Comments'
 import { useCached } from '@/lib/cache'
@@ -8,7 +8,7 @@ import { addDays, parseKey, weekday } from '@/lib/date'
 import type { EventRow } from '@/lib/events'
 import { statusEmoji } from '@/lib/status'
 
-export default function DayView({ date }: { date: string }) {
+export default function DayView({ date, backHref = '/' }: { date: string; backHref?: string }) {
   const { y, m, d } = parseKey(date)
   const { data, error } = useCached<{ events: EventRow[] }>(
     `day:${date}`,
@@ -20,10 +20,13 @@ export default function DayView({ date }: { date: string }) {
   return (
     <div>
       <header className="sticky top-0 z-10 flex h-14 items-center bg-background/90 px-2 backdrop-blur">
-        <Link href="/" aria-label="뒤로" className="p-2.5">
+        <Link href={backHref} aria-label="뒤로" className="p-2.5">
           <ChevronLeft className="size-7" />
         </Link>
         <h1 className="text-base font-semibold">{y}년 {m}월 {d}일 {weekday(date)}요일</h1>
+        <Link href={`/events/new?date=${date}&from=day`} prefetch={false} aria-label="일정 등록" className="ml-auto p-2.5">
+          <Plus className="size-6" />
+        </Link>
       </header>
 
       {!data ? (

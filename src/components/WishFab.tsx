@@ -68,7 +68,7 @@ export default function WishFab({ onAdded, open: openProp, onOpenChange, showTri
           {open ? (
             <div className="flex items-center justify-between px-4 pt-3">
               <span className="flex items-center gap-1.5 text-sm font-semibold">
-                <Heart className="size-4 fill-current" /> 너랑 같이 하고 싶어
+                <Heart className="size-4 fill-current" /> 같이 하고 싶어
               </span>
               <button type="button" aria-label="닫기" onClick={() => setConfirming(true)} className="-mr-1 rounded-full p-1">
                 <X className="size-5" />
@@ -81,7 +81,7 @@ export default function WishFab({ onAdded, open: openProp, onOpenChange, showTri
               className="flex w-full items-center justify-center gap-1.5 whitespace-nowrap px-4 py-2.5 text-sm font-semibold"
             >
               {saved ? <Check className="size-4" /> : <Heart className="size-4 fill-current" />}
-              {saved ? '등록했어요' : '너랑 같이 하고 싶어'}
+              {saved ? '등록했어요' : '같이 하고 싶어'}
             </button>
           )}
 

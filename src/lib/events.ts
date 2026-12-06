@@ -4,6 +4,8 @@ import { addDays, dayStartISO, todayKey } from '@/lib/date'
 import type { Status } from '@/lib/status'
 import type { Todo } from '@/lib/todos'
 
+export type EventComment = { id: string; body: string; status: Status; created_at: string }
+
 export type EventRow = {
   id: string
   title: string
@@ -15,6 +17,7 @@ export type EventRow = {
   photo_paths: string[]
   status: Status | null
   created_at: string
+  comments: EventComment[]
 }
 
 export type Cursor = { ts: string; id: string }
@@ -30,7 +33,7 @@ export type TimelineData = {
 }
 
 export const PAGE_SIZE = 30
-const COLS = 'id,title,note,location,starts_at,ends_at,all_day,photo_paths,status,created_at'
+const COLS = 'id,title,note,location,starts_at,ends_at,all_day,photo_paths,status,created_at,comments(id,body,status,created_at)'
 
 /** 과거: 오늘 00:00 이전. cursor 가 있으면 그보다 더 오래된 것. 결과는 오래된 순 */
 export async function fetchPast(cursor?: Cursor): Promise<Page> {

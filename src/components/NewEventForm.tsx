@@ -24,7 +24,8 @@ type Photo = { id: string; url: string; file?: File; path?: string }
 
 const field = 'block w-full min-w-0 appearance-none rounded-xl border border-black/15 px-3 py-2 text-sm outline-none focus:border-black'
 
-type Props = { defaultDate: string; defaultNote?: string; event?: EventRow }
+// backToDay: 날짜 상세 화면에서 들어온 경우 취소/저장 후 그 화면으로 돌아간다
+type Props = { defaultDate: string; defaultNote?: string; event?: EventRow; backToDay?: boolean }
 
 // Next 의 화면 상태 보존(Activity) 때문에 이전에 쓰던 입력값이 남아 있으므로,
 // 새로 이동할 때마다(뒤로/앞으로 제외) 폼 상태를 초기화한다
@@ -33,7 +34,8 @@ export default function NewEventForm(props: Props) {
   return <EventForm key={bfcacheId} {...props} />
 }
 
-function EventForm({ defaultDate, defaultNote = '', event }: Props) {
+function EventForm({ defaultDate, defaultNote = '', event, backToDay = false }: Props) {
+  const toDay = !!event || backToDay
   const router = useRouter()
   const [date, setDate] = useState(defaultDate)
   const [note, setNote] = useState(defaultNote)
@@ -117,7 +119,7 @@ function EventForm({ defaultDate, defaultNote = '', event }: Props) {
       const d = await res.json().catch(() => ({}))
       if (!res.ok) throw new Error(d.error ?? '저장에 실패했어요')
       invalidate('timeline', 'month:*', 'day:*')
-      router.replace(event ? `/days/${date}` : '/')
+      router.replace(toDay ? `/days/${date}` : '/')
       router.refresh()
     } catch (e) {
       setError(e instanceof Error ? e.message : '저장에 실패했어요')
@@ -128,7 +130,7 @@ function EventForm({ defaultDate, defaultNote = '', event }: Props) {
   return (
     <form onSubmit={submit} className="flex flex-col gap-4 p-4">
       <header className="-mt-2 flex h-14 items-center justify-between">
-        <Link href={event ? `/days/${defaultDate}` : '/'} className="py-2 text-base">취소</Link>
+        <Link href={toDay ? `/days/${defaultDate}` : '/'} className="py-2 text-base">취소</Link>
         <h1 className="text-lg font-semibold">{event ? '일정 수정' : '일정 등록'}</h1>
         <button type="submit" disabled={(!note.trim() && photos.length === 0) || !status || saving || compressing} className="py-2 text-base font-semibold disabled:opacity-30">
           {saving ? '저장 중…' : '저장'}

@@ -7,13 +7,15 @@ import { useState } from 'react'
 import { addDays, kstKey, parseKey } from '@/lib/date'
 import { clearCache, useCached } from '@/lib/cache'
 import type { EventRow } from '@/lib/events'
+import { STATUSES } from '@/lib/status'
 
 // 일정 0개 / 1개 / 2개 / 3개 이상 — 잔디처럼 단계별로 진해짐
 const LEVEL_BG = ['bg-black/[0.05]', 'bg-primary/25', 'bg-primary/50', 'bg-primary/80']
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
-export default function MonthView({ today }: { today: string }) {
+// month: 'YYYY-MM' 이면 그 달부터 보여준다 (상세 화면에서 돌아올 때)
+export default function MonthView({ today, month }: { today: string; month?: string }) {
   const router = useRouter()
   async function logout() {
     await fetch('/api/logout', { method: 'POST' })
@@ -24,7 +26,13 @@ export default function MonthView({ today }: { today: string }) {
     router.replace('/login')
     router.refresh()
   }
-  const [ym, setYm] = useState(() => ({ y: parseKey(today).y, m: parseKey(today).m }))
+  const [ym, setYm] = useState(() => {
+    if (month) {
+      const [y, m] = month.split('-').map(Number)
+      return { y, m }
+    }
+    return { y: parseKey(today).y, m: parseKey(today).m }
+  })
   const first = `${ym.y}-${pad(ym.m)}-01`
   const next = ym.m === 12 ? `${ym.y + 1}-01-01` : `${ym.y}-${pad(ym.m + 1)}-01`
   const lead = new Date(`${first}T00:00:00Z`).getUTCDay()
@@ -74,15 +82,22 @@ export default function MonthView({ today }: { today: string }) {
         {cells.map((d, i) => {
           if (!d) return <div key={i} />
           const key = `${ym.y}-${pad(ym.m)}-${pad(d)}`
-          const level = Math.min(byDay.get(key)?.length ?? 0, 3)
+          const dayEvents = byDay.get(key) ?? []
+          const level = Math.min(dayEvents.length, 3)
+          // 그날 일정에 쓰인 상태 이모지 (중복 없이, 🐣 → 🐢 순)
+          const emojis = STATUSES.filter((s) => dayEvents.some((e) => e.status === s.key)).map((s) => s.emoji)
           const isToday = key === today
           return (
-            <div
+            <Link
               key={i}
-              className={`aspect-square rounded-md p-1.5 text-xs leading-none ${LEVEL_BG[level]} ${level >= 2 ? 'text-white/70' : 'text-zinc-400'} ${isToday ? 'ring-1 ring-zinc-500' : ''}`}
+              href={`/days/${key}?from=${ym.y}-${pad(ym.m)}`}
+              prefetch={false}
+              aria-label={`${ym.m}월 ${d}일 상세`}
+              className={`flex aspect-square flex-col justify-between rounded-md p-1.5 text-xs leading-none ${LEVEL_BG[level]} ${level >= 2 ? 'text-white/70' : 'text-zinc-400'} ${isToday ? 'ring-1 ring-zinc-500' : ''}`}
             >
-              {d}
-            </div>
+              <span>{d}</span>
+              {emojis.length > 0 && <span className="self-end text-[11px] leading-none">{emojis.join('')}</span>}
+            </Link>
           )
         })}
       </div>

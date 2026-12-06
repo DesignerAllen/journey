@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { CalendarDays } from 'lucide-react'
+import { CalendarDays, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import EventCard from '@/components/EventCard'
@@ -167,7 +167,7 @@ export default function Timeline({ data }: Props) {
         </div>
         <Button variant="ghost" className="ml-auto mr-2 h-10 px-3 text-sm" render={<Link href="/wishes" />}>
           {todos.some((t) => !t.done)
-            ? `너랑 같이 하고 싶은거 ${todos.filter((t) => !t.done).length}개`
+            ? `같이 하고 싶은거 ${todos.filter((t) => !t.done).length}개`
             : '같이 뭘 해볼까?'}
         </Button>
       </header>
@@ -208,8 +208,8 @@ export default function Timeline({ data }: Props) {
                 ) : (
                   <div className="flex flex-1 flex-col gap-1 p-1.5">
                     {list.map((ev) => <EventCard key={ev.id} ev={ev} href={`/days/${day}`} />)}
-                    <Link href={addHref} prefetch={false} className="rounded-xl border border-dashed border-black/20 py-1.5 text-center text-sm opacity-60">
-                      오늘 한 거 기록하자!
+                    <Link href={addHref} prefetch={false} aria-label={`${m}월 ${d}일 일정 등록`} className="flex items-center justify-center self-center p-1.5 text-zinc-300">
+                      <Plus className="size-5" />
                     </Link>
                   </div>
                 )}

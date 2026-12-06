@@ -4,9 +4,21 @@ import { useState } from 'react'
 import StatusPicker from '@/components/StatusPicker'
 import { invalidate, updateCache, useCached } from '@/lib/cache'
 import type { CommentRow } from '@/lib/comments'
+import type { EventComment, EventRow, TimelineData } from '@/lib/events'
 import { statusEmoji, type Status } from '@/lib/status'
 
 type Data = { comments: CommentRow[] }
+
+// 메인 타임라인 캐시에 들어 있는 같은 일정의 댓글도 바로 맞춰 둔다
+function patchTimeline(eventId: string, fn: (list: EventComment[]) => EventComment[]) {
+  const fix = (evs: EventRow[]) => evs.map((e) => (e.id === eventId ? { ...e, comments: fn(e.comments ?? []) } : e))
+  updateCache<TimelineData>('timeline', (t) => ({
+    ...t,
+    past: { ...t.past, events: fix(t.past.events) },
+    todayEvents: fix(t.todayEvents),
+    future: { ...t.future, events: fix(t.future.events) },
+  }))
+}
 
 /** 일정 아래 댓글 목록 + 작성 (텍스트만) */
 export default function Comments({ eventId }: { eventId: string }) {
@@ -30,7 +42,9 @@ export default function Comments({ eventId }: { eventId: string }) {
       })
       const d = await res.json().catch(() => ({}))
       if (!res.ok) throw new Error(d.error ?? '저장에 실패했어요')
-      updateCache<Data>(key, (old) => ({ comments: [...old.comments, d as CommentRow] }))
+      const c = d as CommentRow
+      updateCache<Data>(key, (old) => ({ comments: [...old.comments, c] }))
+      patchTimeline(eventId, (l) => [...l, { id: c.id, body: c.body, status: c.status, created_at: c.created_at }])
       setBody('')
       setStatus(null)
     } catch (e) {
@@ -42,8 +56,12 @@ export default function Comments({ eventId }: { eventId: string }) {
   async function remove(id: string) {
     if (!confirm('댓글을 지울까요?')) return
     const res = await fetch(`/api/comments/${id}`, { method: 'DELETE' }).catch(() => null)
-    if (res?.ok) updateCache<Data>(key, (old) => ({ comments: old.comments.filter((c) => c.id !== id) }))
-    else invalidate(key)
+    if (res?.ok) {
+      updateCache<Data>(key, (old) => ({ comments: old.comments.filter((c) => c.id !== id) }))
+      patchTimeline(eventId, (l) => l.filter((c) => c.id !== id))
+    } else {
+      invalidate(key)
+    }
   }
 
   const comments = data?.comments ?? []

@@ -4,6 +4,7 @@ import type { EventRow } from '@/lib/events'
 import { statusEmoji } from '@/lib/status'
 
 export default function EventCard({ ev, href }: { ev: EventRow; href: string }) {
+  const comments = [...(ev.comments ?? [])].sort((a, b) => a.created_at.localeCompare(b.created_at))
   return (
     <Link href={href} prefetch={false} className="block px-2 py-1.5">
       {!ev.all_day && <p className="text-xs opacity-60">{kstTime(ev.starts_at)}</p>}
@@ -22,6 +23,15 @@ export default function EventCard({ ev, href }: { ev: EventRow; href: string }) 
             <img key={p} src={`/api/photo?path=${p}&w=320`} alt="" loading="lazy" className="h-24 w-24 shrink-0 rounded-lg object-cover" />
           ))}
         </div>
+      )}
+      {comments.length > 0 && (
+        <ul className="mt-1.5 flex flex-col gap-0.5 pl-4">
+          {comments.map((c) => (
+            <li key={c.id} className="line-clamp-2 whitespace-pre-wrap break-words text-sm opacity-70">
+              {statusEmoji(c.status)} : {c.body}
+            </li>
+          ))}
+        </ul>
       )}
     </Link>
   )
