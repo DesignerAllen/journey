@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server'
+import { isStatus } from '@/lib/status'
 import { createEvent, fetchFuture, fetchPast, fetchRange, type Cursor, type NewEvent } from '@/lib/events'
 
 const KEY_RE = /^\d{4}-\d{2}-\d{2}$/
@@ -48,6 +49,9 @@ export async function POST(req: Request) {
   if (!Array.isArray(photos) || photos.length > MAX_PHOTOS || !photos.every((p) => typeof p === 'string' && PHOTO_RE.test(p))) {
     return NextResponse.json({ error: '사진 정보가 올바르지 않아요' }, { status: 400 })
   }
+  if (!isStatus(b.status)) {
+    return NextResponse.json({ error: '상태를 골라주세요' }, { status: 400 })
+  }
   const ev: NewEvent = {
     title,
     note: str(b.note, 5000),
@@ -56,6 +60,7 @@ export async function POST(req: Request) {
     ends_at,
     all_day: b.all_day === true,
     photo_paths: photos,
+    status: b.status,
   }
   try {
     return NextResponse.json(await createEvent(ev), { status: 201 })

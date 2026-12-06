@@ -12,10 +12,12 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
+import StatusPicker from '@/components/StatusPicker'
 import { Button } from '@/components/ui/button'
 import { invalidate } from '@/lib/cache'
 import { compressImage } from '@/lib/compress'
 import type { EventRow } from '@/lib/events'
+import type { Status } from '@/lib/status'
 
 // 새로 고른 사진은 file, 이미 저장된 사진은 path 를 가진다
 type Photo = { id: string; url: string; file?: File; path?: string }
@@ -35,6 +37,7 @@ function EventForm({ defaultDate, defaultNote = '', event }: Props) {
   const router = useRouter()
   const [date, setDate] = useState(defaultDate)
   const [note, setNote] = useState(defaultNote)
+  const [status, setStatus] = useState<Status | null>(event?.status ?? null)
   const [photos, setPhotos] = useState<Photo[]>(() =>
     (event?.photo_paths ?? []).map((path) => ({ id: path, path, url: `/api/photo?path=${path}&w=320` })),
   )
@@ -82,7 +85,7 @@ function EventForm({ defaultDate, defaultNote = '', event }: Props) {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
-    if (saving || compressing) return
+    if (saving || compressing || !status) return
     setSaving(true)
     setError('')
     try {
@@ -108,6 +111,7 @@ function EventForm({ defaultDate, defaultNote = '', event }: Props) {
           all_day: true,
           starts_at: new Date(`${date}T00:00:00+09:00`).toISOString(),
           photo_paths: paths,
+          status,
         }),
       })
       const d = await res.json().catch(() => ({}))
@@ -126,12 +130,16 @@ function EventForm({ defaultDate, defaultNote = '', event }: Props) {
       <header className="-mt-2 flex h-14 items-center justify-between">
         <Link href={event ? `/days/${defaultDate}` : '/'} className="py-2 text-base">취소</Link>
         <h1 className="text-lg font-semibold">{event ? '일정 수정' : '일정 등록'}</h1>
-        <button type="submit" disabled={(!note.trim() && photos.length === 0) || saving || compressing} className="py-2 text-base font-semibold disabled:opacity-30">
+        <button type="submit" disabled={(!note.trim() && photos.length === 0) || !status || saving || compressing} className="py-2 text-base font-semibold disabled:opacity-30">
           {saving ? '저장 중…' : '저장'}
         </button>
       </header>
 
       <input className={field} type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
+      <div className="flex items-center justify-between">
+        <span className="text-sm">상태</span>
+        <StatusPicker value={status} onChange={setStatus} />
+      </div>
       <textarea className={`${field} min-h-32 resize-y`} placeholder="메모" value={note} maxLength={5000} onChange={(e) => setNote(e.target.value)} />
 
       <div>

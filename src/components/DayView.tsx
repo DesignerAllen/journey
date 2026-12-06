@@ -2,9 +2,11 @@
 
 import { ChevronLeft } from 'lucide-react'
 import Link from 'next/link'
+import Comments from '@/components/Comments'
 import { useCached } from '@/lib/cache'
 import { addDays, parseKey, weekday } from '@/lib/date'
 import type { EventRow } from '@/lib/events'
+import { statusEmoji } from '@/lib/status'
 
 export default function DayView({ date }: { date: string }) {
   const { y, m, d } = parseKey(date)
@@ -35,7 +37,12 @@ export default function DayView({ date }: { date: string }) {
           {events.map((ev) => (
             <article key={ev.id} className="flex flex-col gap-3 border-b border-black/10 p-4">
               {ev.title && <p className="text-lg font-semibold">{ev.title}</p>}
-              {ev.note && <p className="whitespace-pre-wrap break-words text-base leading-relaxed">{ev.note}</p>}
+              {(ev.status || ev.note) && (
+                <p className="whitespace-pre-wrap break-words text-base leading-relaxed">
+                  {ev.status && `${statusEmoji(ev.status)} : `}
+                  {ev.note}
+                </p>
+              )}
               {ev.photo_paths.length > 0 && (
                 <div className="grid grid-cols-2 gap-2">
                   {ev.photo_paths.map((p) => (
@@ -47,6 +54,7 @@ export default function DayView({ date }: { date: string }) {
               <Link href={`/events/${ev.id}/edit`} className="self-end py-1 text-xs text-zinc-400">
                 수정
               </Link>
+              <Comments eventId={ev.id} />
             </article>
           ))}
         </main>

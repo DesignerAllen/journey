@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { isStatus } from '@/lib/status'
 import { deleteEvent, fetchEvent, updateEvent } from '@/lib/events'
 
 const ID_RE = /^[0-9a-f-]{36}$/i
@@ -16,7 +17,8 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     !isNaN(Date.parse(b.starts_at)) &&
     Array.isArray(photos) &&
     photos.length <= 10 &&
-    photos.every((p) => typeof p === 'string' && PHOTO_RE.test(p))
+    photos.every((p) => typeof p === 'string' && PHOTO_RE.test(p)) &&
+    (b.status === undefined || isStatus(b.status))
   if (!ok) return NextResponse.json({ error: '입력값을 확인해주세요' }, { status: 400 })
   const note = typeof b.note === 'string' && b.note.trim() ? b.note.trim().slice(0, 5000) : null
   try {
@@ -24,6 +26,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       note,
       starts_at: new Date(b.starts_at).toISOString(),
       photo_paths: photos as string[],
+      ...(b.status !== undefined && { status: b.status }),
     })
     return NextResponse.json(ev)
   } catch {

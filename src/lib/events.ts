@@ -1,6 +1,7 @@
 import 'server-only'
 import { supabaseAdmin } from '@/lib/supabase-admin'
 import { addDays, dayStartISO, todayKey } from '@/lib/date'
+import type { Status } from '@/lib/status'
 import type { Todo } from '@/lib/todos'
 
 export type EventRow = {
@@ -12,6 +13,7 @@ export type EventRow = {
   ends_at: string | null
   all_day: boolean
   photo_paths: string[]
+  status: Status | null
   created_at: string
 }
 
@@ -28,7 +30,7 @@ export type TimelineData = {
 }
 
 export const PAGE_SIZE = 30
-const COLS = 'id,title,note,location,starts_at,ends_at,all_day,photo_paths,created_at'
+const COLS = 'id,title,note,location,starts_at,ends_at,all_day,photo_paths,status,created_at'
 
 /** 과거: 오늘 00:00 이전. cursor 가 있으면 그보다 더 오래된 것. 결과는 오래된 순 */
 export async function fetchPast(cursor?: Cursor): Promise<Page> {
@@ -86,6 +88,7 @@ export type NewEvent = {
   ends_at: string | null
   all_day: boolean
   photo_paths: string[]
+  status: Status
 }
 
 export async function createEvent(ev: NewEvent): Promise<EventRow> {
@@ -103,7 +106,7 @@ export async function fetchEvent(id: string): Promise<EventRow | null> {
   return data as EventRow | null
 }
 
-export type EventPatch = Pick<NewEvent, 'note' | 'starts_at' | 'photo_paths'>
+export type EventPatch = Pick<NewEvent, 'note' | 'starts_at' | 'photo_paths'> & { status?: Status }
 
 export async function updateEvent(id: string, patch: EventPatch): Promise<EventRow> {
   const { data, error } = await supabaseAdmin().from('events').update(patch).eq('id', id).select(COLS).single()
